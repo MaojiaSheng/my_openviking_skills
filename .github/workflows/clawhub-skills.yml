@@ -1,0 +1,57 @@
+name: Publish skills to ClawHub
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - ".github/workflows/clawhub-skills.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - ".github/workflows/clawhub-skills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: clawhub-skills-publish
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'pull_request'
+    uses: openclaw/clawhub/.github/workflows/skill-publish.yml@v0.28.3
+    with:
+      root: skills
+      dry_run: true
+
+  credentials:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - name: Check ClawHub credentials
+        id: check
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          if [ -n "$CLAWHUB_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLAWHUB_TOKEN is not configured; skipping ClawHub publishing."
+          fi
+
+  publish:
+    needs: credentials
+    if: needs.credentials.outputs.available == 'true'
+    uses: openclaw/clawhub/.github/workflows/skill-publish.yml@v0.28.3
+    with:
+      root: skills
+      dry_run: false
+    secrets:
+      clawhub_token: ${{ secrets.CLAWHUB_TOKEN }}
