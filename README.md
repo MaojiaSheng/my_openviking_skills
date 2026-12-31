@@ -165,4 +165,4 @@ By default the workflow publishes as the authenticated token owner. To publish u
 
 ## License
 
-This repository is licensed under the [Apache License 2.0](LICENSE). Skills published to ClawHub are provided there under MIT-0 according to ClawHub's publishing terms; confirm that is acceptable before enabling live publishing.
+This repository is licensed under the [MIT License](LICENSE). Skills published to ClawHub are provided there under MIT-0 according to ClawHub's publishing terms; confirm that is acceptable before enabling live publishing.
